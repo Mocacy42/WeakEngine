@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(weakengine)
+
+set(CMAKE_CXX_STANDARD 17)
+
+
+
+# 源文件
+file(GLOB_RECURSE SRC
+    Engine/**/*.cpp
+    Engine/*.cpp
+    Game/**/*.cpp
+    Game/*.cpp
+)
+
+
+# 可执行程序
+add_executable(weakengine ${SRC})
+
+# 头文件路径
+target_include_directories(weakengine PRIVATE 
+    ${CMAKE_CURRENT_SOURCE_DIR}/Engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/Game
+)
+
+# 查找库（来自 vcpkg）
+find_package(glad CONFIG REQUIRED)
+find_package(glfw3 CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+# 链接库
+target_link_libraries(weakengine
+    PRIVATE
+    glfw
+    glad::glad
+    glm::glm
+)

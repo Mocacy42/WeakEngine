@@ -64,3 +64,62 @@ void Shader::SetTexture(const std::string & name,int value)const{
     glBindTexture(GL_TEXTURE_2D, value); // iVal 存的是纹理 ID
     glUniform1i(_id, value);
 }
+
+
+// support
+std::string Shader::LoadShaderCode(const char* filePath)
+{
+    std::string code;
+    std::ifstream file;
+
+    // 1. 确保文件流在发生异常时抛出异常（可选，增强健壮性）
+    file.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+
+    try
+    {
+        // 2. 打开文件
+        file.open(filePath);
+        
+        // 3. 使用 stringstream 读取整个文件内容
+        std::stringstream stream;
+        stream << file.rdbuf(); // 将文件缓冲区的内容读入流
+        file.close();
+
+        // 4. 转换为字符串
+        code = stream.str();
+    }
+    catch (std::ifstream::failure e)
+    {
+        // 5. 错误处理：文件无法读取
+        std::cerr << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ: " << filePath << std::endl;
+    }
+
+    return code;
+}
+void Shader::CheckCompileErrors(unsigned int shader, std::string type)
+{
+    int success;
+    char infoLog[1024]; // 用于存储错误日志的缓冲区
+
+    // 判断是检查“着色器”还是“程序”的编译/链接状态
+    if (type != "PROGRAM")
+    {
+        // 检查单个着色器 (Vertex, Fragment, Geometry...)
+        glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+        if (!success)
+        {
+            glGetShaderInfoLog(shader, 1024, NULL, infoLog);
+            std::cerr << "ERROR::SHADER_COMPILATION_ERROR of type: " << type << "\n" << infoLog << "\n -- --------------------------------------------------- -- " << std::endl;
+        }
+    }
+    else
+    {
+        // 检查程序链接 (Linking)
+        glGetProgramiv(shader, GL_LINK_STATUS, &success);
+        if (!success)
+        {
+            glGetProgramInfoLog(shader, 1024, NULL, infoLog);
+            std::cerr << "ERROR::PROGRAM_LINKING_ERROR of type: " << type << "\n" << infoLog << "\n -- --------------------------------------------------- -- " << std::endl;
+        }
+    }
+}

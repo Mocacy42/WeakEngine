@@ -2,6 +2,7 @@
 #include "Time.h"
 #include "IInputSystem.h"
 #include <memory>
+#include <filesystem>
 #include "GLFWInputSystem.h"
 
 enum InputEnum{
@@ -11,8 +12,9 @@ enum InputEnum{
 class Engine 
 {
     public:
-        Engine(GLFWwindow * window) : _window(window) {}
 
+        Engine(GLFWwindow * window) : _window(window) {}
+        static std::string WorkDirectory;
         inline void SetInputSystem(InputEnum value)
         {
             switch (value)
@@ -27,6 +29,11 @@ class Engine
                     _input = std::make_unique<GLFWInputSystem>(_window);
                     break;
             }
+        }
+
+        inline void Init()
+        {
+            WorkDirectory = std::filesystem::current_path().string();
         }
 
         inline void Update ()

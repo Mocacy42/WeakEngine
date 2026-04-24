@@ -2,6 +2,9 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <string>
+#include <iostream>
+#include <sstream>
+#include <fstream>
 
 class Shader
 {

@@ -29,10 +29,11 @@ struct UniformData
 
 class Material {
     public:
-
+        Material(){}
         Material(std::shared_ptr<Shader> s) : _shader(s){}
         ~Material(){}
 
+        inline void SetShader(std::shared_ptr<Shader> s){_shader = s;}
         inline void SetFloat(const std::string & key,float val)
         {
             _materialBolck[key] = {UniformType::U_FLOAT, val, key , true};
@@ -57,13 +58,13 @@ class Material {
             _materialBolck[key] = data;
         }
 
-        inline void SetTexture(const std::string & key, std::shared_ptr<Texture> tex, int unitId = 0)
+        inline void SetTexture(const std::string & key, std::shared_ptr<Texture> tex)
         {
             _textures[key] = tex;
             UniformData data;
             data.name = key;
             data.typeEnum = UniformType::U_TEXTURE;
-            data.val.textureIndex = unitId;
+            data.val.textureIndex = tex->GetID();
             data.isdirty = true;
             _materialBolck[key] = data;
         }
